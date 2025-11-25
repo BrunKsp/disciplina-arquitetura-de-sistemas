@@ -1,0 +1,18 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl"]
+}
+
+// Modelo de Produtos
+model product {
+  id    String  @id @default(uuid())
+  name  String
+  price Float
+  stock Int
+
+}
