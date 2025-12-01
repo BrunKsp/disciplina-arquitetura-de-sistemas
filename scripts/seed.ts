@@ -1,9 +1,11 @@
 import axios from 'axios';
 
-const USER_API = process.env.USER_API || 'http://localhost:3005/api/clients';
-const PRODUCT_API = process.env.PRODUCT_API || 'http://localhost:3004/api/products';
-const ORDER_API = process.env.ORDER_API || 'http://localhost:3003/api/orders';
-const PAYMENT_API = process.env.PAYMENT_API || 'http://localhost:3006/api/payments';
+// Use Kong proxy endpoints so all external traffic goes through the API gateway
+const KONG_PROXY = process.env.KONG_PROXY || 'http://localhost:8000';
+const USER_API = `${KONG_PROXY}/users`;
+const PRODUCT_API = `${KONG_PROXY}/products`;
+const ORDER_API = `${KONG_PROXY}/orders`;
+const PAYMENT_API = `${KONG_PROXY}/payments`;
 
 async function wait(ms: number) {
   return new Promise((res) => setTimeout(res, ms));
