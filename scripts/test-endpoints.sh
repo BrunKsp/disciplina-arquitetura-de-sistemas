@@ -8,15 +8,35 @@ set -euo pipefail
 
 BASE_URL="${1:-${BASE_URL:-http://localhost:8000}}"
 
+ORDER_CLIENT_ID="${ORDER_CLIENT_ID:-}"
+
+if [[ -z "${ORDER_CLIENT_ID}" ]]; then
+  ORDER_CLIENT_ID="$(curl -sS -H 'Accept: application/json' "${BASE_URL}/users" \
+    | grep -o '\"id\":\"[^\"]*\"' \
+    | head -n 1 \
+    | cut -d '"' -f 4)"
+fi
+
 endpoints=(
   "Users|/users"
   "Products|/products"
-  "Orders|/orders"
+)
+
+if [[ -n "${ORDER_CLIENT_ID}" ]]; then
+  endpoints+=("Orders|/orders?clientId=${ORDER_CLIENT_ID}")
+else
+  echo "Aviso: nao encontrei clientId para testar /orders (defina ORDER_CLIENT_ID)."
+fi
+
+endpoints+=(
   "Payments|/payments"
   "Payment types|/payments/types"
 )
 
 echo "Base URL: ${BASE_URL}"
+if [[ -n "${ORDER_CLIENT_ID}" ]]; then
+  echo "Usando clientId para /orders: ${ORDER_CLIENT_ID}"
+fi
 
 for entry in "${endpoints[@]}"; do
   IFS='|' read -r label path <<< "${entry}"
