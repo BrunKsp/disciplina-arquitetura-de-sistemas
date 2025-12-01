@@ -1,0 +1,102 @@
+_format_version: "1.1"
+services:
+  - name: user-service
+    url: http://user_service:3000/api/clients
+    routes:
+      - name: users-route
+        paths: ["/users"]
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE"]
+        strip_path: true
+        preserve_host: false
+        plugins:
+          - name: rate-limiting
+            config:
+              minute: 10
+              policy: local
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 204800
+          - name: proxy-cache
+            config:
+              strategy: memory
+              content_type: ["application/json"]
+              cache_ttl: 86400
+  - name: product-service
+    url: http://product_service:3000/api/products
+    routes:
+      - name: products-route
+        paths: ["/products"]
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE"]
+        strip_path: true
+        preserve_host: false
+        plugins:
+          - name: rate-limiting
+            config:
+              minute: 10
+              policy: local
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 204800
+          - name: proxy-cache
+            config:
+              strategy: memory
+              content_type: ["application/json"]
+              cache_ttl: 14400
+  - name: order-service
+    url: http://order_service:3000/api/orders
+    routes:
+      - name: orders-route
+        paths: ["/orders"]
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE"]
+        strip_path: true
+        preserve_host: false
+        plugins:
+          - name: rate-limiting
+            config:
+              minute: 10
+              policy: local
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 204800
+          - name: proxy-cache
+            config:
+              strategy: memory
+              content_type: ["application/json"]
+              cache_ttl: 2592000
+  - name: payment-service
+    url: http://payment_service:3000/api/payments
+    routes:
+      - name: payments-route
+        paths: ["/payments"]
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE"]
+        strip_path: true
+        preserve_host: false
+        plugins:
+          - name: rate-limiting
+            config:
+              minute: 10
+              policy: local
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 204800
+      - name: payments-types-route
+        paths: ["/payments/types"]
+        methods: ["GET"]
+        strip_path: true
+        preserve_host: false
+        plugins:
+          - name: rate-limiting
+            config:
+              minute: 10
+              policy: local
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 204800
+          - name: proxy-cache
+            config:
+              strategy: memory
+              content_type: ["application/json"]
+              cache_ttl: 315360000 # ~10 years (infinite)
+
+plugins: []
+consumers: []
